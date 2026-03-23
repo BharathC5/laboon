@@ -1,15 +1,4 @@
-// ─── PERIOD PICKER ───────────────────────────────────────────────
-// Shared across Dashboard, Transactions, People, Insights.
-// Provides: period selector + optional custom date range inputs.
-//
-// Usage:
-//   const [period, setPeriod] = useState("30d")
-//   const [customFrom, setCustomFrom] = useState("")
-//   const [customTo, setCustomTo] = useState("")
-//   <PeriodPicker period={period} onChange={setPeriod}
-//     customFrom={customFrom} onCustomFromChange={setCustomFrom}
-//     customTo={customTo} onCustomToChange={setCustomTo} />
-
+// ─── PERIOD PICKER — PREMIUM ─────────────────────────────────────
 import { useState } from "react"
 import { T, INPUT_STYLE } from "../theme"
 import { PERIODS } from "../constants"
@@ -23,34 +12,42 @@ export function PeriodPicker({ period, onChange, customFrom, onCustomFromChange,
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", ...xs }}>
-      {/* Period tabs */}
-      <div style={{ display: "flex", gap: 4, background: T.sand, borderRadius: 10, padding: 4 }}>
+      {/* Pill tabs */}
+      <div style={{
+        display: "flex", gap: 3,
+        background: `linear-gradient(135deg, ${T.sand} 0%, ${T.sandLight} 100%)`,
+        borderRadius: T.radiusSm, padding: 3,
+        border: `1px solid ${T.borderLight}`,
+        boxShadow: T.shadowInner,
+      }}>
         {PERIODS.map(p => (
           <div key={p.id} onClick={() => onChange(p.id)} style={{
-            padding: "5px 12px", borderRadius: 7, fontSize: 12, cursor: "pointer",
-            fontWeight: period === p.id ? 500 : 400,
-            background: period === p.id ? T.card : "transparent",
+            padding: "6px 13px", borderRadius: T.radiusXs + 2, fontSize: 11, cursor: "pointer",
+            fontWeight: period === p.id ? 600 : 400,
+            fontFamily: T.fontMono,
+            background: period === p.id ? "rgba(255,255,255,0.9)" : "transparent",
             color: period === p.id ? T.teal : T.muted,
-            boxShadow: period === p.id ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
-            transition: "all 0.15s", whiteSpace: "nowrap",
+            boxShadow: period === p.id ? T.shadowSm : "none",
+            transition: "all 0.2s cubic-bezier(0.4,0,0.2,1)",
+            whiteSpace: "nowrap",
           }}>{p.label}</div>
         ))}
       </div>
 
-      {/* Custom date range inputs */}
+      {/* Custom date inputs */}
       {period === "custom" && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, animation: "fadeIn 0.2s ease" }}>
           <input type="date" value={customFrom} onChange={e => onCustomFromChange(e.target.value)}
-            style={{ ...INPUT_STYLE, width: 140, fontSize: 12, padding: "5px 10px" }}/>
-          <span style={{ fontSize: 12, color: T.muted }}>to</span>
+            style={{ ...INPUT_STYLE, width: 140, fontSize: 12, padding: "6px 10px" }}/>
+          <span style={{ fontSize: 11, color: T.muted, fontFamily: T.fontMono }}>→</span>
           <input type="date" value={customTo} onChange={e => onCustomToChange(e.target.value)}
-            style={{ ...INPUT_STYLE, width: 140, fontSize: 12, padding: "5px 10px" }}/>
+            style={{ ...INPUT_STYLE, width: 140, fontSize: 12, padding: "6px 10px" }}/>
         </div>
       )}
 
       {/* Range label */}
       {period !== "custom" && (
-        <span style={{ fontSize: 11, color: T.muted, fontFamily: "'DM Mono', monospace" }}>
+        <span style={{ fontSize: 11, color: T.muted, fontFamily: T.fontMono, letterSpacing: "0.02em" }}>
           {rangeLabel}
         </span>
       )}

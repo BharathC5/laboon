@@ -1,5 +1,5 @@
-// ─── PRIMITIVE COMPONENTS ────────────────────────────────────────
-// Shared building blocks used across all views and modals.
+// ─── PRIMITIVE COMPONENTS — PREMIUM ──────────────────────────────
+// Glassmorphic, animated, polished building blocks.
 
 import { useState } from "react"
 import { T, INPUT_STYLE, SELECT_STYLE } from "../theme"
@@ -9,14 +9,21 @@ export function Card({ children, style, onClick }) {
   const [hov, setHov] = useState(false)
   return (
     <div onClick={onClick}
-      onMouseEnter={() => onClick && setHov(true)}
+      onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        background: T.card, borderRadius: 14, border: `1px solid ${T.border}`,
-        padding: "20px 24px", transition: "box-shadow 0.15s",
-        boxShadow: hov ? "0 4px 20px rgba(13,37,53,0.08)" : "none",
+        background: T.gradCard,
+        backdropFilter: T.glass,
+        WebkitBackdropFilter: T.glass,
+        borderRadius: T.radius,
+        border: `1px solid ${hov ? T.border : T.borderLight}`,
+        padding: "22px 26px",
+        boxShadow: hov ? T.shadowMd : T.shadowSm,
         cursor: onClick ? "pointer" : "default",
-        animation: "fadeIn 0.25s ease", ...style,
+        transition: "all 0.25s cubic-bezier(0.4,0,0.2,1)",
+        transform: hov && onClick ? "translateY(-2px)" : "translateY(0)",
+        animation: "fadeIn 0.35s ease",
+        ...style,
       }}>
       {children}
     </div>
@@ -24,13 +31,23 @@ export function Card({ children, style, onClick }) {
 }
 
 // ── TAG ───────────────────────────────────────────────────────────
-export function Tag({ label, color = T.teal, style: xs = {} }) {
+export function Tag({ label, color = T.teal, style: xs = {}, onClick }) {
+  const [hov, setHov] = useState(false)
   return (
-    <span style={{
-      fontSize: 11, fontWeight: 500, padding: "2px 8px", borderRadius: 20,
-      background: color + "22", color,
-      fontFamily: "'DM Mono', monospace", whiteSpace: "nowrap", ...xs,
-    }}>{label}</span>
+    <span onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        fontSize: 10, fontWeight: 600, padding: "3px 10px", borderRadius: 20,
+        background: `${color}18`, color,
+        fontFamily: T.fontMono, whiteSpace: "nowrap",
+        letterSpacing: "0.03em",
+        border: `1px solid ${color}22`,
+        transition: "all 0.2s",
+        transform: hov ? "scale(1.03)" : "scale(1)",
+        cursor: onClick ? "pointer" : "default",
+        ...xs,
+      }}>{label}</span>
   )
 }
 
@@ -41,9 +58,12 @@ export function Avatar({ name, size = 32 }) {
   return (
     <div style={{
       width: size, height: size, borderRadius: "50%", flexShrink: 0,
-      background: `hsl(${hue},50%,88%)`, color: `hsl(${hue},50%,30%)`,
+      background: `linear-gradient(135deg, hsl(${hue},45%,82%) 0%, hsl(${hue},50%,72%) 100%)`,
+      color: `hsl(${hue},45%,25%)`,
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontSize: size * 0.35, fontWeight: 600,
+      fontSize: size * 0.34, fontWeight: 700, letterSpacing: "-0.02em",
+      boxShadow: `0 2px 8px hsla(${hue},40%,50%,0.2), inset 0 1px 0 hsla(0,0%,100%,0.3)`,
+      border: `2px solid hsla(0,0%,100%,0.6)`,
     }}>{initials}</div>
   )
 }
@@ -52,9 +72,11 @@ export function Avatar({ name, size = 32 }) {
 export function StatusDot({ on = true }) {
   return (
     <span style={{
-      display: "inline-block", width: 7, height: 7, borderRadius: "50%",
+      display: "inline-block", width: 8, height: 8, borderRadius: "50%",
       background: on ? T.teal : "#94A3B8",
-      boxShadow: on ? "0 0 0 2px rgba(42,157,143,0.25)" : "none",
+      boxShadow: on ? `0 0 0 3px ${T.teal}20` : "none",
+      animation: on ? "pulseGlow 2s ease infinite" : "none",
+      transition: "all 0.3s",
     }}/>
   )
 }
@@ -63,13 +85,18 @@ export function StatusDot({ on = true }) {
 export function Toggle({ on, onChange }) {
   return (
     <div onClick={() => onChange(!on)} style={{
-      width: 38, height: 20, borderRadius: 10, cursor: "pointer",
-      background: on ? T.teal : T.border, position: "relative", transition: "background 0.2s",
+      width: 42, height: 22, borderRadius: 11, cursor: "pointer",
+      background: on ? T.gradTeal : `${T.border}`,
+      position: "relative",
+      transition: "background 0.3s cubic-bezier(0.4,0,0.2,1)",
+      boxShadow: on ? `0 0 12px ${T.teal}30` : T.shadowInner,
     }}>
       <div style={{
-        position: "absolute", top: 2, left: on ? 20 : 2,
-        width: 16, height: 16, borderRadius: "50%", background: "#fff",
-        transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+        position: "absolute", top: 2, left: on ? 22 : 2,
+        width: 18, height: 18, borderRadius: "50%",
+        background: "#fff",
+        transition: "left 0.3s cubic-bezier(0.4,0,0.2,1)",
+        boxShadow: "0 1px 4px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)",
       }}/>
     </div>
   )
@@ -78,21 +105,52 @@ export function Toggle({ on, onChange }) {
 // ── BUTTON ────────────────────────────────────────────────────────
 export function Btn({ children, onClick, variant = "primary", small = false, style: xs = {}, disabled = false }) {
   const [hov, setHov] = useState(false)
+  const [pressed, setPressed] = useState(false)
+
   const variants = {
-    primary: { background: hov ? "#228F82" : T.teal,   color: "#fff" },
-    ghost:   { background: hov ? T.sand    : "transparent", color: T.muted, border: `1px solid ${T.border}` },
-    coral:   { background: hov ? "#D4623D" : T.coral,  color: "#fff" },
-    danger:  { background: hov ? "#b03020" : "#c0392b", color: "#fff" },
-    green:   { background: hov ? "#20924F" : T.green,  color: "#fff" },
+    primary: {
+      background: hov ? T.gradTeal : T.teal,
+      color: "#fff",
+      boxShadow: hov ? `0 4px 14px ${T.teal}35` : T.shadowSm,
+    },
+    ghost: {
+      background: hov ? T.sandLight : "rgba(255,255,255,0.4)",
+      color: T.muted,
+      border: `1.5px solid ${hov ? T.border : T.borderLight}`,
+    },
+    coral: {
+      background: hov ? T.gradCoral : T.coral,
+      color: "#fff",
+      boxShadow: hov ? `0 4px 14px ${T.coral}30` : T.shadowSm,
+    },
+    danger: {
+      background: hov ? "#b52e1f" : "#c73922",
+      color: "#fff",
+      boxShadow: hov ? "0 4px 14px rgba(199,57,34,0.25)" : T.shadowSm,
+    },
+    green: {
+      background: hov ? T.gradGreen : T.green,
+      color: "#fff",
+      boxShadow: hov ? `0 4px 14px ${T.green}30` : T.shadowSm,
+    },
   }
+
   return (
     <button onClick={onClick}
-      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => { setHov(false); setPressed(false) }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
       style={{
-        padding: small ? "5px 12px" : "9px 18px",
-        borderRadius: 8, fontWeight: 500, fontSize: small ? 12 : 13,
-        border: "none", transition: "all 0.15s", letterSpacing: "0.01em",
-        opacity: disabled ? 0.4 : 1, pointerEvents: disabled ? "none" : "auto",
+        padding: small ? "6px 14px" : "10px 20px",
+        borderRadius: T.radiusSm, fontWeight: 600,
+        fontSize: small ? 12 : 13,
+        border: "none",
+        transition: "all 0.2s cubic-bezier(0.4,0,0.2,1)",
+        letterSpacing: "0.02em",
+        opacity: disabled ? 0.35 : 1,
+        pointerEvents: disabled ? "none" : "auto",
+        transform: pressed ? "scale(0.96)" : hov ? "translateY(-1px)" : "none",
         ...variants[variant], ...xs,
       }}>
       {children}
@@ -101,12 +159,20 @@ export function Btn({ children, onClick, variant = "primary", small = false, sty
 }
 
 // ── SECTION TITLE ─────────────────────────────────────────────────
-export function SectionTitle({ children }) {
+export function SectionTitle({ children, style: xs = {} }) {
   return (
     <h1 style={{
-      fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700,
-      color: T.text, marginBottom: 24, letterSpacing: "-0.02em",
-    }}>{children}</h1>
+      fontFamily: T.fontSerif, fontSize: 28, fontWeight: 700,
+      color: T.text, marginBottom: 24, letterSpacing: "-0.03em",
+      lineHeight: 1.1,
+      ...xs,
+    }}>
+      {children}
+      <div style={{
+        width: 32, height: 3, borderRadius: 2,
+        background: T.gradTeal, marginTop: 8,
+      }}/>
+    </h1>
   )
 }
 
@@ -114,8 +180,9 @@ export function SectionTitle({ children }) {
 export function FieldLabel({ children }) {
   return (
     <div style={{
-      fontSize: 10, color: T.muted, letterSpacing: "0.08em",
-      textTransform: "uppercase", fontWeight: 500, marginBottom: 6,
+      fontSize: 10, color: T.muted, letterSpacing: "0.1em",
+      textTransform: "uppercase", fontWeight: 600, marginBottom: 7,
+      fontFamily: T.fontMono,
     }}>{children}</div>
   )
 }
@@ -140,8 +207,8 @@ export function Spinner({ color = T.teal, size = 16 }) {
   return (
     <div style={{
       width: size, height: size, borderRadius: "50%",
-      border: `2px solid ${color}`, borderTopColor: "transparent",
-      animation: "spin 0.8s linear infinite",
+      border: `2.5px solid ${color}25`, borderTopColor: color,
+      animation: "spin 0.7s linear infinite",
     }}/>
   )
 }
@@ -149,10 +216,20 @@ export function Spinner({ color = T.teal, size = 16 }) {
 // ── EMPTY STATE ───────────────────────────────────────────────────
 export function EmptyState({ icon = "📭", title, subtitle }) {
   return (
-    <div style={{ padding: "48px 24px", textAlign: "center" }}>
-      <div style={{ fontSize: 36, marginBottom: 12 }}>{icon}</div>
-      <div style={{ fontSize: 15, fontWeight: 500, color: T.text, marginBottom: 6 }}>{title}</div>
-      {subtitle && <div style={{ fontSize: 13, color: T.muted }}>{subtitle}</div>}
+    <div style={{
+      padding: "56px 24px", textAlign: "center",
+      background: T.gradCard, backdropFilter: T.glass,
+      borderRadius: T.radius, border: `1px solid ${T.borderLight}`,
+    }}>
+      <div style={{
+        fontSize: 44, marginBottom: 16,
+        animation: "float 3s ease infinite",
+      }}>{icon}</div>
+      <div style={{
+        fontSize: 16, fontWeight: 600, color: T.text,
+        marginBottom: 6, fontFamily: T.fontSerif,
+      }}>{title}</div>
+      {subtitle && <div style={{ fontSize: 13, color: T.muted, lineHeight: 1.5 }}>{subtitle}</div>}
     </div>
   )
 }
