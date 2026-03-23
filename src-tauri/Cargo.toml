@@ -20,3 +20,8 @@ serde_json       = "1"
 rusqlite         = { version = "0.32", features = ["bundled"] }
 base64           = "0.22"
 tauri-plugin-dialog = "2.6.0"
+reqwest          = { version = "0.12", features = ["json", "blocking"] }
+tiny_http        = "0.12"
+url              = "2.5"
+urlencoding      = "2.1"
+open             = "5.3"

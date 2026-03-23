@@ -1,5 +1,6 @@
 // ─── INSIGHTS, PROMPTS, SETTINGS — PREMIUM ──────────────────────
 import { useState, useEffect } from "react"
+import { invoke } from "@tauri-apps/api/core"
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { T, INPUT_STYLE } from "../theme"
 import { INIT_PROMPTS } from "../constants"
@@ -212,7 +213,12 @@ export function Settings() {
   const [ollamaModels] = useState(["llama3.2","llama3.1","mistral","gemma2","phi3","qwen2.5","deepseek-r1","deepseek-coder"])
   const [testing, setTesting] = useState(false)
   const [storage, setStorage] = useState({ local: "~/Documents/Lagoon", export: "~/Documents/Lagoon/exports" })
-  const [cloud,   setCloud  ] = useState({ connected: false, autobackup: false, email: "", syncing: false })
+  const [cloud,   setCloud  ] = useState(() => {
+    const token = localStorage.getItem("lagoon-drive-token")
+    const email = localStorage.getItem("lagoon-drive-email")
+    const ab = localStorage.getItem("lagoon-drive-autobackup") === "true"
+    return { connected: !!token, autobackup: ab, email: email || "", syncing: false }
+  })
 
   useEffect(() => {
     let mounted = true
@@ -237,11 +243,31 @@ export function Settings() {
     finally { setTesting(false) }
   }
 
-  function connectDrive() {
+  async function connectDrive() {
     setCloud(c => ({ ...c, syncing: true }))
-    setTimeout(() => setCloud({ connected: true, autobackup: true, email: "user@gmail.com", syncing: false }), 1800)
+    try {
+      const res = await invoke("connect_drive")
+      localStorage.setItem("lagoon-drive-token", res.access_token)
+      localStorage.setItem("lagoon-drive-email", res.email)
+      localStorage.setItem("lagoon-drive-autobackup", "true")
+      setCloud({ connected: true, autobackup: true, email: res.email, syncing: false })
+    } catch (e) {
+      console.error(e)
+      setCloud(c => ({ ...c, syncing: false }))
+    }
   }
-  function disconnectDrive() { setCloud({ connected: false, autobackup: false, email: "", syncing: false }) }
+
+  function disconnectDrive() { 
+    localStorage.removeItem("lagoon-drive-token")
+    localStorage.removeItem("lagoon-drive-email")
+    localStorage.removeItem("lagoon-drive-autobackup")
+    setCloud({ connected: false, autobackup: false, email: "", syncing: false }) 
+  }
+
+  function toggleAutoBackup(v) {
+    localStorage.setItem("lagoon-drive-autobackup", v ? "true" : "false")
+    setCloud(c => ({ ...c, autobackup: v }))
+  }
 
   const inp = { ...INPUT_STYLE, maxWidth: 200, fontSize: 13 }
 

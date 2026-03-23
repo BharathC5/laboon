@@ -6,6 +6,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State};
 
+pub mod drive;
+
 // ── Managed state ────────────────────────────────────────────────
 pub struct DbConn(pub Mutex<Connection>);
 
@@ -284,6 +286,56 @@ pub mod commands {
         let bytes = fs::read(&path).map_err(|e| e.to_string())?;
         Ok(B64.encode(&bytes))
     }
+
+    #[derive(Serialize)]
+    pub struct DriveConnectResult {
+        pub access_token: String,
+        pub email: String,
+    }
+
+    #[tauri::command]
+    pub async fn connect_drive() -> Result<DriveConnectResult, String> {
+        // Run blocking OAuth flow in a background thread
+        let tokens = tauri::async_runtime::spawn_blocking(|| crate::drive::start_oauth_flow())
+            .await
+            .map_err(|e| e.to_string())??;
+
+        let email = tauri::async_runtime::spawn_blocking({
+            let token = tokens.access_token.clone();
+            move || crate::drive::get_user_email(&token)
+        })
+        .await
+        .map_err(|e| e.to_string())??;
+
+        Ok(DriveConnectResult {
+            access_token: tokens.access_token,
+            email,
+        })
+    }
+
+    #[tauri::command]
+    pub async fn upload_to_drive(
+        access_token: String,
+        filename: String,
+        data_base64: String,
+    ) -> Result<(), String> {
+        let bytes = B64.decode(&data_base64).map_err(|e| e.to_string())?;
+
+        let folder_id = tauri::async_runtime::spawn_blocking({
+            let token = access_token.clone();
+            move || crate::drive::ensure_lagoon_folder(&token)
+        })
+        .await
+        .map_err(|e| e.to_string())??;
+
+        tauri::async_runtime::spawn_blocking(move || {
+            crate::drive::upload_file_to_drive(&access_token, &folder_id, &filename, &bytes)
+        })
+        .await
+        .map_err(|e| e.to_string())??;
+
+        Ok(())
+    }
 }
 
 // ── App entry point ──────────────────────────────────────────────
@@ -313,6 +365,8 @@ pub fn run() {
             commands::add_settlement,
             commands::write_xlsx,
             commands::read_file_base64,
+            commands::connect_drive,
+            commands::upload_to_drive,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application")

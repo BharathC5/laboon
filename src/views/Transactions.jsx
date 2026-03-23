@@ -81,7 +81,25 @@ export function Transactions({ transactions, onSaveExpense, onDeleteExpense, all
       const b64 = btoa(String.fromCharCode(...new Uint8Array(raw)))
       const date = new Date().toISOString().split("T")[0].replace(/-/g, "")
       const savedPath = await invoke("write_xlsx", { filename: `lagoon_expenses_${date}.xlsx`, data: b64 })
-      setExportMsg({ ok: true, text: `Saved to: ${savedPath}` })
+      let msg = `Saved to: ${savedPath}`
+
+      if (localStorage.getItem("lagoon-drive-autobackup") === "true") {
+        const token = localStorage.getItem("lagoon-drive-token")
+        if (token) {
+          try {
+            await invoke("upload_to_drive", { 
+              accessToken: token, 
+              filename: `lagoon_expenses_${date}.xlsx`, 
+              dataBase64: b64 
+            })
+            msg += ` (and backed up to Google Drive!)`
+          } catch (driveErr) {
+            msg += ` (but Drive backup failed: ${driveErr})`
+          }
+        }
+      }
+
+      setExportMsg({ ok: true, text: msg })
     } catch (err) { setExportMsg({ ok: false, text: `Export failed: ${err}` }) }
     finally { setExporting(false); setTimeout(() => setExportMsg(null), 6000) }
   }
