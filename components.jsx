@@ -1,6 +1,7 @@
 // components.jsx — shared UI primitives
 import { useState } from "react"
 import { T } from "./theme.js"
+import { monthLabel, prevMonth, nextMonth, toMonthKey } from "./helpers.js"
 
 export const INPUT_STYLE = {
   width:"100%", padding:"9px 12px", borderRadius:8,
@@ -162,7 +163,7 @@ export function PeopleChecklist({ allPeople, selected, onToggle, label = "Split 
 
 // Month navigation bar: ← March 2026 →
 export function MonthNav({ monthKey, onChange }) {
-  const { monthLabel, prevMonth, nextMonth, toMonthKey } = require("./helpers.js")
+  // helpers imported at top of file via ESM
   const isCurrentMonth = monthKey === toMonthKey(new Date())
   return (
     <div style={{ display:"flex", alignItems:"center", gap:8 }}>

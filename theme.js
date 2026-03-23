@@ -31,21 +31,5 @@ export const GLOBAL_CSS = `
   ::-webkit-scrollbar-thumb { background: ${T.border}; border-radius: 4px }
 `
 
-export const CAT_COLORS = {
-  Food: "#E76F51",
-  Transport: "#264653",
-  Entertainment: "#E9C46A",
-  Groceries: "#F4A261",
-  Utilities: "#2A9D8F",
-  Travel: "#457B9D",
-  Health: "#6A994E",
-  Other: "#6B7A8D",
-}
+// Note: CAT_COLORS, CAT_ICONS, CATEGORIES, SPLIT_MODES are in constants.js (single source of truth)
 
-export const CAT_ICONS = {
-  Food: "🍽", Transport: "🚗", Entertainment: "🎬",
-  Groceries: "🛒", Utilities: "💡", Travel: "✈", Health: "❤️", Other: "📌",
-}
-
-export const CATEGORIES  = ["Food","Transport","Entertainment","Groceries","Utilities","Travel","Health","Other"]
-export const SPLIT_MODES = ["Equal","Unequal","Percentage","Shares"]

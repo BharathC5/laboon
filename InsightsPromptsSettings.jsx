@@ -1,10 +1,10 @@
 // ─── INSIGHTS VIEW ───────────────────────────────────────────────
 import { useState } from "react"
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts"
-import { T } from "../theme"
-import { INIT_PROMPTS } from "../constants"
-import { fmtRupee } from "../helpers"
-import { Card, Btn, SectionTitle, FieldLabel, Tag, Spinner } from "../components/primitives"
+import { T } from "./theme.js"
+import { INIT_PROMPTS } from "./constants.js"
+import { fmtRupee } from "./helpers.js"
+import { Card, Btn, SectionTitle, FieldLabel, Tag, Spinner, StatusDot, Toggle } from "./components.jsx"
 
 export function Insights() {
   const [prompts] = useState(INIT_PROMPTS)
@@ -187,7 +187,7 @@ export function Settings() {
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>{children}</div>
     </div>
   )
-  const { StatusDot, Toggle } = require("../components/primitives")
+  // StatusDot, Toggle imported at top of file
 
   return (
     <div style={{ animation: "fadeIn 0.3s ease" }}>

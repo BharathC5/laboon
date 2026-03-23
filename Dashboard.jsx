@@ -1,8 +1,25 @@
 // Dashboard.jsx
-import { T, CAT_COLORS } from "./theme.js"
-import { fmtRupee, fmtDateShort, buildCategoryData, calcNetBalance, TREND_DATA } from "./helpers.js"
+import { T } from "./theme.js"
+import { CAT_COLORS } from "./constants.js"
+import { fmtRupee, fmtDateShort, buildCategoryData, calcNetBalance } from "./helpers.js"
 import { Card, SectionTitle } from "./components.jsx"
 import { PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
+
+// Build last-6-months trend from real transactions
+function buildTrend(transactions) {
+  const months = []
+  const now = new Date()
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`
+    const label = d.toLocaleDateString("en-IN", { month: "short" })
+    const amount = transactions
+      .filter(t => t.date.startsWith(key))
+      .reduce((s, t) => s + t.amount, 0)
+    months.push({ month: label, amount })
+  }
+  return months
+}
 
 export default function Dashboard({ transactions, allPeople, settlements }) {
   const total   = transactions.reduce((s, t) => s + t.amount, 0)
@@ -10,6 +27,7 @@ export default function Dashboard({ transactions, allPeople, settlements }) {
   const owedToYou = others.reduce((s, p) => { const n = calcNetBalance(p, transactions, settlements); return n > 0 ? s + n : s }, 0)
   const youOwe    = others.reduce((s, p) => { const n = calcNetBalance(p, transactions, settlements); return n < 0 ? s + Math.abs(n) : s }, 0)
   const catData = buildCategoryData(transactions)
+  const trendData = buildTrend(transactions)
 
   const CAT_ICONS = { Food:"🍽", Transport:"🚗", Entertainment:"🎬", Groceries:"🛒", Utilities:"💡", Travel:"✈", Health:"❤️", Other:"📌" }
 
@@ -90,7 +108,7 @@ export default function Dashboard({ transactions, allPeople, settlements }) {
           <Card style={{ padding:"18px 20px" }}>
             <div style={{ fontFamily:"'Playfair Display', serif", fontSize:15, fontWeight:600, marginBottom:12 }}>6-month trend</div>
             <ResponsiveContainer width="100%" height={96}>
-              <AreaChart data={TREND_DATA} margin={{ top:4, right:4, bottom:0, left:0 }}>
+              <AreaChart data={trendData} margin={{ top:4, right:4, bottom:0, left:0 }}>
                 <defs>
                   <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={T.teal} stopOpacity={0.3}/>

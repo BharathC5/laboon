@@ -1,6 +1,7 @@
 // Transactions.jsx
 import { useState } from "react"
-import { T, CAT_COLORS, CAT_ICONS } from "./theme.js"
+import { T } from "./theme.js"
+import { CAT_COLORS, CAT_ICONS } from "./constants.js"
 import { fmtRupee, fmtDate, fmtDateShort, toMonthKey, monthLabel, prevMonth, nextMonth, txnsForMonth, buildShareText } from "./helpers.js"
 import { Card, SectionTitle, Btn, Tag, Avatar } from "./components.jsx"
 import ExpenseModal from "./ExpenseModal.jsx"

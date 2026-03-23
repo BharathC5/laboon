@@ -4,7 +4,8 @@
 
 import { useState, useEffect } from "react"
 import { GLOBAL_CSS } from "./theme.js"
-import { INIT_PEOPLE, INIT_TRANSACTIONS, toMonthKey } from "./helpers.js"
+import { INIT_PEOPLE, INIT_TRANSACTIONS } from "./constants.js"
+import { toMonthKey } from "./helpers.js"
 
 import Sidebar       from "./Sidebar.jsx"
 import Dashboard     from "./Dashboard.jsx"

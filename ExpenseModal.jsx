@@ -1,6 +1,7 @@
 // ExpenseModal.jsx — 3-step add/edit expense modal
 import { useState } from "react"
-import { T, CATEGORIES, SPLIT_MODES, CAT_COLORS, CAT_ICONS } from "./theme.js"
+import { T } from "./theme.js"
+import { CATEGORIES, SPLIT_MODES, CAT_COLORS, CAT_ICONS } from "./constants.js"
 import { buildEqualAmounts, resolveAmounts, splitValid, fmtRupee, fmtDate } from "./helpers.js"
 import { Btn, FieldLabel, Tag, Avatar, PeopleChecklist, INPUT_STYLE, SELECT_STYLE } from "./components.jsx"
 
